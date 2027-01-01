@@ -1,0 +1,23 @@
+# Taruh di .github/workflows/build.yml, dengan ghostpanel.zip di halaman utama repo.
+name: Build Ghost Panel
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: unzip -q ghostpanel.zip -d proyek
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build
+        working-directory: proyek/GHOST-PANEL-ULTIMATE
+        run: |
+          chmod +x gradlew
+          ./gradlew --no-daemon clean testDebugUnitTest assembleDebug
+          test -f app/build/outputs/apk/debug/app-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ghost-panel-debug
+          path: proyek/GHOST-PANEL-ULTIMATE/app/build/outputs/apk/debug/app-debug.apk
